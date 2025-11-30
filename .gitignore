@@ -1,0 +1,22 @@
+# Helm
+*.tgz
+charts/
+.helmignore
+
+# Secrets
+secrets/
+*.key
+*.pem
+kubeconfig
+
+# IDE
+.vscode/
+.idea/
+*.swp
+
+# OS
+.DS_Store
+
+# Temporary files
+*.tmp
+*.bak

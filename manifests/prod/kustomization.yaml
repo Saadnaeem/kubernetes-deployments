@@ -1,0 +1,44 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+namespace: production
+
+resources:
+- ../base/deployment.yaml
+- ../base/service.yaml
+- ../base/hpa.yaml
+- ../base/ingress.yaml
+- ../base/configmap.yaml
+- ../base/secret.yaml
+- ../base/rbac.yaml
+
+replicas:
+- name: webapp
+  count: 4
+
+images:
+- name: myorg/webapp
+  newTag: v1.0.0
+
+patchesStrategicMerge:
+- |-
+  apiVersion: apps/v1
+  kind: Deployment
+  metadata:
+    name: webapp
+  spec:
+    template:
+      spec:
+        containers:
+        - name: app
+          resources:
+            requests:
+              memory: "512Mi"
+              cpu: "500m"
+            limits:
+              memory: "1Gi"
+              cpu: "1000m"
+
+commonLabels:
+  environment: production
+  managed-by: kustomize

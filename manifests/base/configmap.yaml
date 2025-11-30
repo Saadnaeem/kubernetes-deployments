@@ -1,0 +1,28 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: webapp-config
+data:
+  db_host: "postgres.database.svc.cluster.local"
+  db_port: "5432"
+  db_name: "webapp_db"
+  cache_host: "redis.cache.svc.cluster.local"
+  cache_port: "6379"
+  log_level: "info"
+  max_connections: "100"
+  app.conf: |
+    server {
+      listen 8080;
+      client_max_body_size 10M;
+
+      location /health {
+        access_log off;
+        return 200 "healthy\n";
+      }
+
+      location / {
+        proxy_pass http://localhost:3000;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+      }
+    }
